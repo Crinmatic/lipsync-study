@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lip sync viewer study preview</title>
+<meta name="claude:search" content="A preview of an online viewer study about lip sync on animated 3D faces. A participant reads the information, gives consent, checks their sound, then watches pairs of videos side by side and picks which one matches the speech better and which looks more natural. Plain white survey layout with one blue accent, like a short university questionnaire.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#14161a,#e8eaee);--mut:light-dark(#5b616b,#a3a9b3);--line:light-dark(#dfe2e7,#2a2f38);--acc:#0072B2;--soft:light-dark(#eef5fb,#132232)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:14px 20px;font-weight:600}
+.note{background:var(--soft);padding:10px 20px;font-size:14px;color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 14px}
+p{max-width:68ch}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:22px}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0}
+.vid{aspect-ratio:1;background:#2b2f36;color:#cfd3da;display:grid;place-items:center;border-radius:6px;font-size:14px;text-align:center;padding:10px;position:relative}
+.vid b{position:absolute;top:8px;left:10px;color:#fff}
+.q{margin:18px 0 6px;font-weight:600}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc);margin-top:22px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px;width:100%;max-width:380px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.small{font-size:14px;color:var(--mut)}
+</style></head><body>
+<header>Lee Language Lab, Ontario Tech University</header>
+<div class="note">Preview for proofreading only. Preview for proofreading. Videos are real renders with the original speech. No answers are saved.</div>
+<main id="app"><h1>Loading</h1></main>
+<script>
+{
+const app=document.getElementById('app');
+const N_PRACTICE=3,N_TRIALS=6;const VID=k=>`v/t${k+1}.mp4`; // preview shows a short sample; the full study has about 60 trials
+let step=0,trial=0,ans={};
+const pages=[];
+const nav=(html,ok=true)=>{app.innerHTML=html+`<button class="go" id="next" ${ok?'':'disabled'}>Continue</button>`;document.getElementById('next').onclick=()=>{step++;draw()}};
+pages.push(()=>nav(`<h1>How well do animated lips match speech?</h1>
+<p>Most computer models that animate a talking 3D face learn from large amounts of speech in a few widely spoken languages. Our research develops a way to adapt such a model to a language with little data, using only a few minutes of ordinary video. Taiwanese Hokkien (Taigi) is the first language we test it on.</p><p>In this study we ask native Taigi speakers to judge how well the lips of the animated face match the speech. Your answers tell us whether the adapted model looks better to the people who know the language best.</p>
+<p>You will watch about 60 short videos, each 3 to 8 seconds long. Each video shows the same animated face twice, side by side, saying the same sentence from a Taigi news broadcast. After each video you will answer two questions. The study takes about 18 minutes.</p>
+<p>We do not collect your name, email address or any recording of you. We ask a few questions about your language background and age range. You can stop at any time by closing the page. Incomplete sessions are not used.</p>
+<p class="small">Researcher: Oluwaseun Alagbe. Supervisors: Prof. Muhammad Usman and Prof. En-Shiun Annie Lee. REB file number to be added.</p>`));
+pages.push(()=>{nav(`<h1>Consent</h1><p>I am 18 or older, I speak Taigi as a first or home language, and I agree to take part in this study.</p><div class="opts"><button id="c1">I agree</button><button id="c2">I do not agree</button></div>`,false);
+ c1.onclick=()=>{c1.classList.add('on');c2.classList.remove('on');next.disabled=false};c2.onclick=()=>{app.innerHTML='<h1>Thank you</h1><p>You have chosen not to take part. You can close this page.</p>'}});
+pages.push(()=>{const n=2+Math.floor(Math.random()*4);nav(`<h1>Sound check</h1><p>Please wear headphones and use a quiet room. Press play. You will hear a few short beeps. Choose how many beeps you heard. You can play it again.</p><div class="opts"><button id="snd">Play sound</button></div><label for="num">How many beeps?</label><select id="num"><option value="">Choose</option><option>2</option><option>3</option><option>4</option><option>5</option></select><p id="msg" class="small"></p>`,false);
+ snd.onclick=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=A.createOscillator(),g=A.createGain();o.frequency.value=660;g.gain.value=0.25;o.connect(g).connect(A.destination);o.start(A.currentTime+k*0.45);o.stop(A.currentTime+k*0.45+0.18)}}catch(e){msg.textContent='Sound could not play in this browser. Please try another browser.'}};
+ num.onchange=()=>{const ok=+num.value===n;next.disabled=!ok;msg.textContent=num.value&&!ok?'That is not right. Please check your sound and play it again.':(ok?'Thank you, your sound is working.':'')}});
+pages.push(()=>nav(`<h1>What you will do</h1><p>In each video, listen to the speech and watch the two faces. The faces are driven by different computer models.</p><p>After the video ends, answer two questions:</p><p><b>1.</b> In which video do the lips match the speech better?<br><b>2.</b> In which video does the mouth look more natural?</p><p>There is no "same" option. If you are unsure, choose the one you lean towards. You can replay each video once. The answer buttons appear when the video has finished.</p><p>First, ${N_PRACTICE} practice videos that do not count.</p>`));
+const trialPage=(k,total,practice)=>{
+ const pct=Math.round(100*k/total);
+ app.innerHTML=`<div class="bar"><i style="width:${pct}%"></i></div><p class="small">${practice?'Practice':'Video'} ${k+1} of ${total}</p>
+ <video id="vv" src="${VID(practice?k:N_PRACTICE+k)}" playsinline preload="auto" style="width:100%;border-radius:6px;background:#fff;display:block;margin:14px 0"></video>
+ <div class="opts"><button id="play">Play video</button><button id="rep" disabled>Replay once</button></div><div id="qs"></div>`;
+ const show=()=>{qs.innerHTML=`<p class="q">In which video do the lips match the speech better?</p><div class="opts" data-q="sync"><button>Left</button><button>Right</button></div>
+ <p class="q">In which video does the mouth look more natural?</p><div class="opts" data-q="nat"><button>Left</button><button>Right</button></div>
+ <button class="go" id="next" disabled>Next</button>`;
+  const got={};qs.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');got[g.dataset.q]=1;next.disabled=!(got.sync&&got.nat)}));
+  next.onclick=()=>{if(k+1<total)trialPage(k+1,total,practice);else{step++;draw()}}};
+ let shown=false;vv.onended=()=>{play.textContent='Finished';if(!shown){shown=true;rep.disabled=false;show()}};
+ play.onclick=()=>{play.disabled=true;play.textContent='Playing';vv.play().catch(()=>{play.disabled=false;play.textContent='Play video'})};
+ rep.onclick=()=>{rep.disabled=true;vv.currentTime=0;vv.play()};
+};
+pages.push(()=>trialPage(0,N_PRACTICE,true));
+pages.push(()=>nav(`<h1>Practice finished</h1><p>The real videos start now. In the full study there are about 60, with short breaks. This preview shows ${N_TRIALS}.</p>`));
+pages.push(()=>trialPage(0,N_TRIALS,false));
+pages.push(()=>nav(`<h1>About you</h1>
+<label for="a1">Is Taigi your first language or a language spoken at home?</label><select id="a1"><option>Choose</option><option>First language</option><option>Home language</option><option>Neither</option></select>
+<label for="a2">How often do you speak Taigi?</label><select id="a2"><option>Choose</option><option>Every day</option><option>Every week</option><option>Less often</option></select>
+<label for="a3">Other languages you speak well</label><select id="a3"><option>Choose</option><option>Mandarin</option><option>Mandarin and English</option><option>English</option><option>Other</option></select>
+<label for="a4">Age range</label><select id="a4"><option>Choose</option><option>18 to 24</option><option>25 to 34</option><option>35 to 49</option><option>50 to 64</option><option>65 or older</option></select>
+<label for="a5">Do you have normal or corrected vision and hearing?</label><select id="a5"><option>Choose</option><option>Yes</option><option>No</option></select>`));
+pages.push(()=>{app.innerHTML=`<h1>Thank you</h1><p>Your answers have been recorded. In each video, the two faces were driven by different lip-sync models, one of them ours. We did not tell you which was which so that your answers would not be influenced.</p><p>If you have questions about this study, please contact the research team. Contact details will be added after REB approval.</p>`});
+const draw=()=>{pages[Math.min(step,pages.length-1)]();scrollTo(0,0)};
+draw();
+}
+</script></body></html>
